@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Jakarta Notebook - Employee Dashboard</title>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #0054a6; 
+            --primary-dark: #002d59;
+            --accent-red: #ed1c24;
+            --bg-gradient: linear-gradient(135deg, #f0f4f8 0%, #d9e2ec 100%);
+            --glass: rgba(255, 255, 255, 0.95);
+            --text-main: #102a43;
+            --text-sub: #486581;
+            
+            --grad-blue: linear-gradient(145deg, #ffffff, #e0f2fe);
+            --grad-yellow: linear-gradient(145deg, #ffffff, #fef3c7);
+            --grad-red: linear-gradient(145deg, #ffffff, #fee2e2);
+            --grad-green: linear-gradient(145deg, #ffffff, #dcfce7);
+        }
+
+        * { box-sizing: border-box; font-family: 'Plus Jakarta Sans', sans-serif; transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1); }
+        body { margin: 0; background: var(--bg-gradient); color: var(--text-main); min-height: 100vh; display: flex; align-items: center; justify-content: center; overflow-x: hidden; }
+        .hidden { display: none !important; opacity: 0; }
+
+        .logo-box { font-size: 24px; font-weight: 800; letter-spacing: -1px; margin-bottom: 25px; display: inline-block; }
+        .logo-jakarta { color: white; }
+        .logo-notebook { color: var(--accent-red); }
+
+        /* TRUCK ANIMATION */
+        .truck-stage { position: relative; width: 150px; height: 80px; margin: 0 auto; }
+        .truck { position: relative; width: 70px; height: 35px; background: var(--primary); border-radius: 4px; animation: truckMove 1.5s infinite alternate ease-in-out; z-index: 2; }
+        .truck::after { content: ''; position: absolute; right: -18px; bottom: 0; width: 22px; height: 25px; background: var(--primary-dark); border-radius: 0 8px 2px 2px; }
+        .smoke-container { position: absolute; left: -15px; bottom: 5px; }
+        .smoke { position: absolute; width: 10px; height: 10px; background: #cbd5e0; border-radius: 50%; opacity: 0; animation: smokeRise 1.2s infinite; }
+        @keyframes truckMove { from { transform: translateX(-15px); } to { transform: translateX(15px); } }
+        @keyframes smokeRise { 0% { transform: scale(0.5) translate(0, 0); opacity: 0; } 20% { opacity: 0.8; } 100% { transform: scale(2.5) translate(-40px, -30px); opacity: 0; } }
+
+        /* LOGIN CARD */
+        .login-card { background: var(--glass); padding: 40px; width: 380px; border-radius: 30px; box-shadow: 0 20px 50px rgba(0,0,0,0.1); text-align: center; }
+        .login-card .logo-jakarta { color: var(--primary); }
+        input { width: 100%; padding: 14px; margin-bottom: 15px; border-radius: 12px; border: 2px solid #e2e8f0; outline: none; }
+
+        /* DASHBOARD */
+        #dashboard { width: 95%; max-width: 420px; border-radius: 35px; background: var(--glass); box-shadow: 0 30px 60px rgba(0,0,0,0.15); overflow: hidden; border: 1px solid white; }
+        #dashboard.expanded { max-width: 950px; }
+        .db-flex { display: flex; flex-direction: column; }
+        #dashboard.expanded .db-flex { flex-direction: row; }
+
+        .sidebar { background: linear-gradient(160deg, #0054a6 0%, #002d59 100%); padding: 45px 35px; color: white; text-align: center; min-width: 360px; display: flex; flex-direction: column; justify-content: center; }
+        .profile-img-container { position: relative; width: 155px; height: 155px; margin: 0 auto 20px; }
+        .profile-img-container img { width: 100%; height: 100%; border-radius: 50%; border: 6px solid rgba(255,255,255,0.15); object-fit: cover; cursor: pointer; }
+
+        .main-content { padding: 0; max-height: 0; opacity: 0; overflow: hidden; background: white; }
+        #dashboard.expanded .main-content { padding: 40px; max-height: 2000px; opacity: 1; flex: 1; }
+
+        /* STATS GRID REVISION */
+        .stats-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 25px; }
+        .stat-card { padding: 15px 10px; border-radius: 18px; border: 1px solid rgba(0,0,0,0.05); text-align: center; }
+        
+        .grad-blue { background: var(--grad-blue); border-bottom: 4px solid #0054a6; }
+        .grad-yellow { background: var(--grad-yellow); border-bottom: 4px solid #f59e0b; }
+        .grad-red { background: var(--grad-red); border-bottom: 4px solid #ef4444; }
+        .grad-green { background: var(--grad-green); border-bottom: 4px solid #10b981; }
+
+        .stat-val { display: block; font-size: 22px; font-weight: 800; color: var(--text-main); }
+        .stat-lab { font-size: 10px; font-weight: 700; color: var(--text-sub); text-transform: uppercase; }
+
+        /* ALPA FULL WIDTH CENTER */
+        .alpa-center { grid-column: span 3; background: var(--grad-red); border-bottom: 4px solid #ef4444; padding: 15px; border-radius: 18px; }
+
+        /* FEE & KOMPLAIN */
+        .full-box { grid-column: span 3; text-align: center; padding: 20px; border-radius: 20px; }
+        .fee-container { background: var(--grad-blue); border-bottom: 4px solid var(--primary); }
+        .fee-container .stat-val { font-size: 32px; color: var(--primary); }
+        .komplain-box { display: flex; justify-content: space-between; align-items: center; background: var(--grad-red); border-bottom: 4px solid #ef4444; }
+
+        .logout-btn { background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.2); color: white; padding: 12px; border-radius: 12px; cursor: pointer; margin-top: 15px; font-weight: 600; }
+        .logout-btn:hover { background: var(--accent-red); border-color: transparent; }
+
+        @media (max-width: 768px) {
+            #dashboard.expanded .db-flex { flex-direction: column; }
+            .sidebar { min-width: unset; }
+        }
+    </style>
+</head>
+<body>
+
+    <section id="login">
+        <div class="login-card">
+            <div class="logo-box">
+                <span class="logo-jakarta">Jakarta</span><span class="logo-notebook">Notebook</span>
+            </div>
+            <p style="font-size: 14px; color: var(--text-sub); margin-bottom: 20px;">Employee Performance Portal</p>
+            <input id="user" type="text" placeholder="Username">
+            <input id="pass" type="password" placeholder="Password">
+            <button onclick="login()" style="width:100%; padding:14px; background:var(--primary); color:white; border:none; border-radius:12px; font-weight:700; cursor:pointer;">SIGN IN</button>
+        </div>
+    </section>
+
+    <section id="loading" class="hidden">
+        <div class="truck-stage">
+            <div class="smoke-container"><div class="smoke"></div><div class="smoke"></div><div class="smoke"></div></div>
+            <div class="truck">
+                <div style="position:absolute; bottom:-4px; left:8px; width:10px; height:10px; background:#333; border-radius:50%; border:2px solid white;"></div>
+                <div style="position:absolute; bottom:-4px; right:8px; width:10px; height:10px; background:#333; border-radius:50%; border:2px solid white;"></div>
+            </div>
+        </div>
+        <p style="margin-top:20px; font-weight:700; color:var(--primary); letter-spacing:1px;">SYNCHRONIZING DATA...</p>
+    </section>
+
+    <section id="dashboard" class="hidden">
+        <div class="db-flex">
+            <aside class="sidebar">
+                <div class="logo-box">
+                    <span class="logo-jakarta">Jakarta</span><span class="logo-notebook">Notebook</span>
+                </div>
+                <div class="profile-img-container">
+                    <img id="profileImg" src="https://i.imgur.com/jcvZb5d.jpeg" alt="Staff" onclick="toggleDetails()">
+                    <div style="position:absolute; bottom:10px; right:10px; width:20px; height:20px; background:#10b981; border:4px solid #0054a6; border-radius:50%;"></div>
+                </div>
+                <h2 id="namaKaryawan" style="margin:0; font-size:22px; font-weight:800;">Staff Name</h2>
+                <p id="lamaKerja" style="opacity:0.7; font-size:14px; margin:5px 0 25px;">-</p>
+                <div id="hintText" style="font-size:10px; background:rgba(255,255,255,0.1); padding:8px; border-radius:8px; letter-spacing:1px;">KLIK FOTO UNTUK DETAIL</div>
+                <button class="logout-btn" onclick="logout()">Logout</button>
+                <div style="font-size: 10px; margin-top: 25px; opacity: 0.5;">Created by Mulya.ID</div>
+            </aside>
+
+            <main class="main-content">
+                <h4 style="margin:0 0 20px; color:var(--primary); font-weight:800; border-bottom:2px solid #f0f4f8; padding-bottom:10px; letter-spacing:1px;">PERFORMANCE SUMMARY</h4>
+                
+                <div class="stats-grid">
+                    <div class="stat-card grad-blue"><span class="stat-val" id="masuk">0</span><span class="stat-lab">Masuk</span></div>
+                    <div class="stat-card grad-yellow"><span class="stat-val" id="sakit">0</span><span class="stat-lab">Sakit</span></div>
+                    <div class="stat-card grad-yellow"><span class="stat-val" id="izin">0</span><span class="stat-lab">Izin</span></div>
+                    
+                    <div class="stat-card alpa-center"><span class="stat-val" id="alpa">0</span><span class="stat-lab">Alpa / Tanpa Keterangan</span></div>
+                    
+                    <div class="stat-card grad-green"><span class="stat-val" id="acvM">0%</span><span class="stat-lab">ACV M</span></div>
+                    <div class="stat-card grad-green"><span class="stat-val" id="acvD">0%</span><span class="stat-lab">ACV D</span></div>
+                    <div class="stat-card grad-blue"><span class="stat-val" id="rank">0</span><span class="stat-lab">Rank</span></div>
+
+                    <div class="full-box fee-container">
+                        <span class="stat-lab">ESTIMASI FEE TERIMA</span>
+                        <span class="stat-val" id="fee">Rp0</span>
+                    </div>
+
+                    <div class="full-box komplain-box">
+                        <span class="stat-lab">Total Komplain</span>
+                        <span class="stat-val" id="komplain" style="color:#ef4444">0 Kasus</span>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </section>
+
+    <script>
+    // URL API BARU
+    const apiUrl = 'https://script.google.com/macros/s/AKfycbxlmgEGw20-wPzou-fPUYontUaVioEChYHhblqaumidViht2YMglNkIN-C3BsJZo5s/exec';
+
+    async function login() {
+        const u = document.getElementById('user').value.trim();
+        const p = document.getElementById('pass').value.trim();
+
+        console.log("Mencoba Login...");
+
+        // UPDATE KREDENSIAL LOGIN
+        if (u.toLowerCase() === 'sahrul.g' && p === 'SahrulG') {
+            
+            document.getElementById('login').classList.add('hidden');
+            document.getElementById('loading').classList.remove('hidden');
+
+            try {
+                const response = await fetch(apiUrl);
+                const data = await response.json();
+                console.log("Data diterima:", data);
+
+                // Cari data Sahrul di dalam array data
+                const emp = data.find(item => 
+                    item["Nama Karyawan "] && item["Nama Karyawan "].toLowerCase().includes("sahrul")
+                );
+
+                if (emp) {
+                    document.getElementById('namaKaryawan').textContent = emp["Nama Karyawan "] || 'User';
+                    document.getElementById('lamaKerja').textContent = emp["Lama bekerja "] || '-';
+                    document.getElementById('profileImg').src = emp.Foto || 'https://i.imgur.com/jcvZb5d.jpeg';
+                    
+                    document.getElementById('masuk').textContent = emp.Masuk || 0;
+                    document.getElementById('sakit').textContent = emp.Sakit || 0;
+                    document.getElementById('izin').textContent = emp["izin "] || 0;
+                    document.getElementById('alpa').textContent = emp.Alpa || 0;
+                    
+                    // Format persentase ACV
+                    document.getElementById('acvM').textContent = (emp.Acv_M ? (emp.Acv_M * 100).toFixed(2) + '%' : '0%');
+                    document.getElementById('acvD').textContent = (emp.Acv_D ? (emp.Acv_D * 100).toFixed(2) + '%' : '0%');
+                    
+                    document.getElementById('rank').textContent = emp.Rank || '-';
+                    document.getElementById('fee').textContent = 'Rp' + (emp["fee "] || 0).toLocaleString('id-ID');
+                    document.getElementById('komplain').textContent = (emp.kasus || 0) + ' Kasus';
+
+                    setTimeout(() => {
+                        document.getElementById('loading').classList.add('hidden');
+                        document.getElementById('dashboard').classList.remove('hidden');
+                    }, 1500);
+                } else {
+                    alert("Data Sahrul tidak ditemukan di database!");
+                    location.reload();
+                }
+
+            } catch (error) {
+                console.error("Fetch Error:", error);
+                alert("Gagal mengambil data! Pastikan script Google Sheets sudah di-deploy sebagai Web App dengan akses 'Anyone'.");
+                location.reload();
+            }
+        } else {
+            alert('Username atau Password salah!');
+        }
+    }
+
+    function toggleDetails() {
+        const db = document.getElementById('dashboard');
+        db.classList.toggle('expanded');
+        document.getElementById('hintText').textContent = db.classList.contains('expanded') ? "KLIK FOTO UNTUK SEMBUNYIKAN" : "KLIK FOTO UNTUK DETAIL";
+    }
+
+    function logout() { location.reload(); }
+    </script>
+</body>
+</html>
